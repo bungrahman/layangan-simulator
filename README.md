@@ -20,7 +20,7 @@ Tidak perlu install, tidak perlu daftar. Buka link-nya di HP atau laptop, langsu
 
 - **HP:** joystick melayang di kiri bawah buat jalan dan mengarahkan layangan (gaya Mobile Legends), tombol aksi besar di kanan bawah. Di mode bertarung ada tombol besar **TARIK** dan **ULUR** yang bisa ditekan barengan (multi-touch).
 - **Laptop/PC:** WASD atau tombol panah buat bergerak, Space/Shift buat aksi tarik-ulur.
-- Ada tombol layar penuh buat pengalaman main yang lebih lega.
+- **Layar penuh:** pencet tombol ikon di pojok kanan atas (ada juga di layar mancing, di samping tombol ✕) buat main fullscreen di HP maupun laptop/PC; di laptop/PC bisa juga pencet tombol **F**. Di HP layarnya dicoba dikunci landscape biar lebih lega, kalau browser-nya mendukung.
 
 ## Status
 

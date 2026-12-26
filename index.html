@@ -42,6 +42,14 @@
     transition:transform .15s ease;
   }
   .icon-btn:active{transform:scale(.94)}
+  /* tombol layar penuh: ikon kecil, menyala emas saat aktif */
+  .full-btn svg{width:18px;height:18px;display:block}
+  .full-btn[aria-pressed="true"]{
+    background:linear-gradient(180deg,#ffd98a,#f2b95e);color:#4a2f14;
+    border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.55),0 4px 14px rgba(150,100,30,.4);
+  }
+  :fullscreen body,:-webkit-full-screen body{width:100%;height:100%}
+  :fullscreen #stage,:-webkit-full-screen #stage{inset:0}
   #adu{
     position:absolute;top:58px;left:50%;transform:translateX(-50%) translateY(-8px);
     width:min(420px,86vw);background:rgba(61,38,22,.82);color:#ffeeda;border-radius:16px;
@@ -463,6 +471,14 @@
     box-shadow:0 3px 12px rgba(40,25,10,.35);
   }
   #btnCloseFish:active{transform:scale(.93)}
+  #btnFullFish{
+    pointer-events:auto;width:40px;height:40px;border-radius:50%;flex:none;
+    border:2px solid rgba(255,217,138,.6);background:rgba(61,38,22,.78);color:#ffeeda;
+    font-size:17px;display:grid;place-items:center;backdrop-filter:blur(5px);
+    box-shadow:0 3px 12px rgba(40,25,10,.35);
+  }
+  #btnFullFish:active{transform:scale(.93)}
+  #btnFullFish[aria-pressed="true"]{background:linear-gradient(180deg,#ffd98a,#f2b95e);color:#4a2f14;border-color:#ffd98a}
   #fishStatus{
     position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:4;
     max-width:min(620px,92vw);text-align:center;pointer-events:none;
@@ -769,11 +785,15 @@
     .dialog-btn{flex:1 1 44%;min-height:44px;font-size:14px;padding:8px 12px}
     .dialog-btn.ghost{flex:1 1 30%}
     /* mancing: HUD chip kecil, status pill lebar, LEMPAR bulat kecil */
-    .fish-hud{gap:5px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 0}
+    .fish-hud{gap:5px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 0;flex-wrap:nowrap}
+    .fish-chip{min-width:0;white-space:nowrap}
+    .fish-hud .spacer{min-width:0}
     .fish-chip{gap:4px;padding:4px 8px;font-size:11px;min-height:26px}
     .fish-chip .coin-dot{width:11px;height:11px}
     #fishXpTrack{width:44px;height:7px}
     #btnCloseFish{width:36px;height:36px;font-size:15px}
+    #btnFullFish{width:34px;height:34px;font-size:14px}
+    .full-btn svg{width:16px;height:16px}
     #fishStatus{top:52px;margin:0;width:min(92vw,340px);max-width:92vw;font-size:12px;padding:7px 12px;border-radius:16px;line-height:1.35}
     #fishOverlay #joy{width:88px;height:88px}
     #fishOverlay #joyKnob{width:38px;height:38px}
@@ -801,6 +821,10 @@
     #btnFishAgain{min-height:44px;font-size:15px;padding:9px 18px}
   }
   @media (max-width:380px){
+    /* layar sempit: bar XP disembunyikan supaya tombol layar penuh +
+       tombol tutup tetap sebaris di kanan atas, tidak turun baris */
+    #fishXpTrack,#fishXpText{display:none}
+    .fish-chip{padding:4px 7px;font-size:10.5px}
     #fishOverlay #joy{width:84px;height:84px}
     #fishOverlay #joyKnob{width:36px;height:36px}
     #btnCast{width:76px;height:76px;min-height:76px}
@@ -821,7 +845,7 @@
     <div class="chip battle-only" id="eventChip" style="display:none"><span>🎉</span><span id="eventName"></span></div>
   </div>
   <div class="hud-right">
-    <button class="icon-btn" id="btnFull" aria-label="Layar penuh">⛶</button>
+    <button class="icon-btn full-btn" id="btnFull" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
     <button class="icon-btn" id="btnSound" aria-label="Suara permainan">🔊</button>
     <button class="icon-btn" id="btnPause" aria-label="Jeda">⏸</button>
   </div>
@@ -886,6 +910,7 @@
       <span id="fishXpTrack"><i id="fishXpFill"></i></span><small id="fishXpText">0 XP</small></div>
     <div class="fish-chip"><span class="coin-dot"></span><span id="fishCoin">0</span><small>koin</small></div>
     <div class="spacer"></div>
+    <button class="full-btn" id="btnFullFish" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
     <button id="btnCloseFish" aria-label="Kembali ke desa">✕</button>
   </div>
   <p id="fishStatus" aria-live="polite">Geser analog kiri bawah buat nentuin arah &amp; jauh lemparan, lalu pencet LEMPAR!</p>
@@ -4369,18 +4394,84 @@ function doInteract(){
   }
 }
 document.getElementById('btnInteract').addEventListener('click',doInteract);
-document.getElementById('btnFull').addEventListener('click',function(){
+/* ----- mode layar penuh (desktop + mobile, semua mode) -----
+   Tombol ikon kecil di pojok kanan atas + tombol yang sama di HUD
+   mancing di samping tombol tutup. Masuk/keluar pakai Fullscreen API
+   (+ prefix webkit), ikon berganti masuk<->keluar dan menyala emas
+   saat aktif, di desktop bisa pencet tombol F. Di HP dicoba kunci
+   landscape; kalau browser menolak (mis. iPhone Safari tidak
+   mendukung fullscreen elemen), pemain dikasih pesan ramah dan game
+   tetap jalan. Simpanan localStorage tidak disentuh sama sekali. */
+var FULL_ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+var FULL_ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function fullElement(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function syncFullButtons(){
+  var aktif=!!fullElement();
+  ['btnFull','btnFullFish'].forEach(function(id){
+    var b=document.getElementById(id); if(!b)return;
+    b.innerHTML=aktif?FULL_ICON_OUT:FULL_ICON_IN;
+    b.setAttribute('aria-pressed',aktif?'true':'false');
+    b.setAttribute('aria-label',aktif?'Keluar layar penuh':'Layar penuh');
+    b.title=(aktif?'Keluar layar penuh':'Layar penuh')+' (F)';
+  });
+}
+function fullRelayout(){
+  resize();
+  if(S.fishOpen&&typeof resizeFishCanvas==='function'){resizeFishCanvas();drawFishScene()}
+  joyHome();
+}
+function fullRelayoutSoon(){
+  [0,80,250,600].forEach(function(ms){setTimeout(fullRelayout,ms)});
+}
+function fullPesan(msg){
+  if(S.fishOpen)setFishStatus(msg); else toast(msg);
+}
+function toggleFullscreen(){
   ensureAudio();
+  var gagal='Layar penuh tidak bisa dibuka di browser ini — tetap bisa main kok';
   try{
-    if(document.fullscreenElement)document.exitFullscreen();
-    else{
-      var pr=document.documentElement.requestFullscreen();
-      if(pr&&pr.catch)pr.catch(function(){toast('Layar penuh tidak bisa dibuka di sini — tetap bisa main kok')});
+    if(fullElement()){
+      var keluar=document.exitFullscreen||document.webkitExitFullscreen;
+      if(!keluar){fullPesan(gagal);return}
+      var pk=keluar.call(document);
+      if(pk&&pk.catch)pk.catch(function(){fullPesan(gagal)});
+    }else{
+      var el=document.documentElement;
+      var masuk=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(!masuk){fullPesan('Browser ini tidak mendukung layar penuh (mis. iPhone Safari) — tetap bisa main kok');return}
+      var pm=masuk.call(el);
+      var kunciLandscape=function(){
+        /* di HP landscape jauh lebih lega buat main; kalau ditolak,
+           fullscreen tetap jalan di orientasi apa pun */
+        try{
+          var sentuh=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+          if(sentuh&&screen.orientation&&screen.orientation.lock){
+            var pl=screen.orientation.lock('landscape');
+            if(pl&&pl.catch)pl.catch(function(){});
+          }
+        }catch(err){}
+      };
+      if(pm&&pm.then)pm.then(kunciLandscape).catch(function(){fullPesan(gagal)});
+      else setTimeout(kunciLandscape,250);
     }
-  }catch(err){toast('Layar penuh tidak bisa dibuka di sini — tetap bisa main kok')}
-  setTimeout(joyHome,350);
+  }catch(err){fullPesan(gagal)}
+  fullRelayoutSoon();
+}
+document.getElementById('btnFull').addEventListener('click',toggleFullscreen);
+document.getElementById('btnFullFish').addEventListener('click',toggleFullscreen);
+document.addEventListener('fullscreenchange',function(){syncFullButtons();fullRelayoutSoon()});
+document.addEventListener('webkitfullscreenchange',function(){syncFullButtons();fullRelayoutSoon()});
+window.addEventListener('orientationchange',fullRelayoutSoon);
+if(screen.orientation&&screen.orientation.addEventListener)
+  screen.orientation.addEventListener('change',fullRelayoutSoon);
+window.addEventListener('keydown',function(e){
+  if((e.key==='f'||e.key==='F')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    var t=e.target,tag=t&&t.tagName;
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
+    e.preventDefault(); toggleFullscreen();
+  }
 });
-document.addEventListener('fullscreenchange',function(){setTimeout(function(){resize();joyHome()},80)});
+syncFullButtons();
 
 
 var btnPause=document.getElementById('btnPause');
