@@ -17,12 +17,11 @@
   body{
     margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#3d2c1e;
     background:#2e2118;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    overscroll-behavior:none;
+    position:relative;overscroll-behavior:none;
   }
   button{font-family:inherit;cursor:pointer}
-  #stage{position:relative;flex:1;min-height:240px}
-  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #stage{position:absolute;inset:0;min-height:240px}
+  canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--bar-h,58px));display:block;touch-action:none}
   .hud{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 120px)}
   .chip{
     display:flex;align-items:center;gap:7px;background:rgba(255,248,235,.88);backdrop-filter:blur(6px);
@@ -82,13 +81,14 @@
     border:5px solid transparent;border-top-color:#fff6e0;border-bottom:none;
   }
   #toast{
-    position:absolute;left:50%;bottom:18px;transform:translateX(-50%) translateY(8px);
+    position:absolute;left:50%;bottom:calc(var(--bar-h,58px) + 14px);transform:translateX(-50%) translateY(8px);
     background:rgba(61,38,22,.85);color:#ffeeda;font-weight:700;font-size:14px;
     padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.35s ease;white-space:nowrap;
     max-width:92vw;text-overflow:ellipsis;overflow:hidden;
   }
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   #bar{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;
     background:linear-gradient(180deg,#4a3421,#3a2817);color:#f7e8d2;
     display:flex;align-items:center;gap:14px;padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     flex-wrap:wrap;
@@ -148,7 +148,7 @@
   body[data-mode="jelajah"] #joyLabel::after{content:"JALAN"}
   body[data-mode="bertarung"] #joyLabel::after{content:"LAYANGAN"}
   #actionCluster{
-    position:absolute;right:16px;bottom:16px;z-index:3;
+    position:absolute;right:16px;bottom:calc(var(--bar-h,58px) + 14px);z-index:3;
     display:flex;align-items:flex-end;gap:12px;
   }
   #overlay{
@@ -661,6 +661,150 @@
     .swatch{width:34px;height:34px}
     .motif{padding:6px 10px;font-size:12px}
   }
+
+  /* ===== UI mobile ringkas: ikon kecil + huruf kecil, area main luas =====
+     Semua tombol/panel informasi diperkecil di ponsel supaya window
+     permainan tidak tertutup UI. Ukuran kunci: analog 100px (mancing
+     88px, 84px di layar <=380px), interaksi 52px, TARIK 76px, ULUR 60px,
+     LEMPAR bulat 80px (76px di layar <=380px), Event/Misi ikon 46px. */
+  @media (max-width:640px){
+    .hud{top:8px;left:8px;gap:5px;max-width:calc(100% - 128px)}
+    .chip{gap:4px;padding:4px 8px;font-size:11px;min-height:26px}
+    .chip small{display:none}
+    .chip .dot{width:7px;height:7px}
+    #windArrow{font-size:12px}
+    .hud-right{top:8px;right:8px;gap:5px}
+    .icon-btn{width:34px;height:34px;font-size:14px}
+    #adu{top:70px;width:min(420px,92vw);padding:8px 10px 9px;border-radius:14px}
+    #adu .adu-title{font-size:14px}
+    #adu .adu-sub{font-size:10.5px;margin-bottom:6px}
+    .bar-row{font-size:10px;gap:6px;margin-top:4px}
+    .bar-row span{width:44px}
+    .bar{height:7px}
+    #tensionTrack{height:13px}
+    #tensionMark{height:20px;top:-3px}
+    #toast{bottom:calc(var(--bar-h,58px) + 120px);font-size:11.5px;padding:7px 12px;max-width:88vw}
+    /* bar bawah: satu baris ringkas, menempel di tepi bawah viewport */
+    #bar{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap}
+    .mode-switch{flex:1 1 auto;padding:3px;gap:3px;border-radius:13px}
+    .mode-btn{flex:1;min-height:38px;padding:4px 6px;font-size:12px;border-radius:10px}
+    .mode-btn small{display:none}
+    #btnEvent,#btnMission,#btnShop{
+      width:46px;height:46px;min-height:46px;flex:none;padding:0;
+      font-size:21px;border-radius:14px;display:grid;place-items:center;
+    }
+    #btnEvent .btn-label,#btnMission .btn-label,#btnShop .btn-label,
+    #btnEvent small,#btnMission small,#btnShop small{display:none}
+    body[data-mode="bertarung"] #bar{flex-wrap:wrap}
+    body[data-mode="bertarung"] .mode-switch{order:0}
+    body[data-mode="bertarung"] #btnShop{order:1;flex:none;width:46px}
+    body[data-mode="bertarung"] #bar .group{order:2;flex:1 1 100%;justify-content:center;gap:6px}
+    .group label{display:none}
+    .swatch{width:26px;height:26px;border-width:2px}
+    .motif{min-height:32px;padding:5px 9px;font-size:11.5px}
+    /* analog + tombol aksi */
+    #joy{width:100px;height:100px}
+    #joyKnob{width:44px;height:44px}
+    .joy-tick{font-size:9px}
+    #joyLabel{font-size:8px;bottom:3px}
+    #actionCluster{right:10px;bottom:calc(var(--bar-h,58px) + 10px);gap:8px}
+    #btnInteract{height:52px;min-height:52px;font-size:14px;padding:6px 16px;max-width:56vw}
+    #btnInteract small{display:none}
+    #btnTarik{width:76px;height:76px;font-size:15px}
+    #btnUlur{width:60px;height:60px;font-size:12.5px;margin-bottom:28px}
+    .big-btn small{display:none}
+    /* kartu hasil / overlay */
+    .card{padding:18px 16px;border-radius:20px;max-width:340px}
+    .card h1{font-size:24px}
+    .card p{font-size:13px}
+    .card .stats{gap:16px;margin:10px 0 12px}
+    .card .stats div b{font-size:20px}
+    .card button{min-height:44px;font-size:15px;padding:9px 18px}
+    /* panel toko / event / misi / dialog padat */
+    .shop-panel{border-radius:18px}
+    .shop-head{padding:10px 12px 8px;gap:8px}
+    .shop-head h2{font-size:20px;min-width:120px}
+    .shop-head h2 small{font-size:11px}
+    .shop-coin{padding:5px 10px;font-size:13px}
+    .shop-head button{width:34px!important;height:34px!important;font-size:14px!important}
+    .shop-tabs{padding:0 12px;gap:6px}
+    .shop-tab{min-height:36px;font-size:13px;border-radius:11px}
+    .shop-grid{gap:8px;padding:10px 12px 4px}
+    .shop-item{padding:9px 8px;border-radius:14px}
+    .shop-preview{height:52px}
+    .shop-preview svg{height:52px}
+    .shop-item h3{font-size:14px}
+    .shop-item p{font-size:10.5px}
+    .shop-stats{font-size:10px}
+    .shop-price{font-size:12.5px}
+    .shop-buy{min-height:36px;font-size:13px;padding:6px 8px}
+    .shop-note{padding:4px 14px 12px;font-size:11px}
+    .event-list{padding:10px 12px 4px;gap:8px}
+    .event-card{flex-wrap:nowrap;gap:9px;padding:10px;border-radius:14px}
+    .event-icon{width:40px;height:40px;font-size:20px;border-radius:12px}
+    .event-info h3{font-size:15px}
+    .event-info p{font-size:11px}
+    .event-meta{gap:4px;margin-top:6px}
+    .event-tag{font-size:9.5px;padding:3px 7px}
+    .event-join{flex:none;min-height:38px;font-size:13px;padding:7px 12px}
+    .mission-summary{margin:2px 12px 0;padding:8px 10px;font-size:11.5px}
+    .room{height:190px;margin-left:12px;margin-right:12px}
+    .collect-grid{gap:8px;padding:10px 12px 0}
+    .board-row{padding:8px 11px;gap:9px}
+    .board-rank{font-size:16px;width:30px}
+    .board-name{font-size:13.5px}
+    .board-score{font-size:16px}
+    #dialogOverlay{padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+    .dialog-panel{padding:11px 12px 12px;border-radius:18px}
+    .dialog-head{gap:10px}
+    .dialog-avatar{width:44px;height:44px;font-size:19px}
+    .dialog-who h2{font-size:19px}
+    .dialog-who p{font-size:11px}
+    #btnCloseDialog{width:34px;height:34px;font-size:14px}
+    .dialog-bubble{margin-top:10px;padding:10px 12px;font-size:13px;border-radius:14px}
+    .dialog-mission{margin-top:9px;padding:10px 12px;border-radius:14px}
+    .dialog-mission h3{font-size:16px}
+    .dialog-mission p{font-size:12px}
+    .dialog-actions{gap:7px;margin-top:11px}
+    .dialog-btn{flex:1 1 44%;min-height:44px;font-size:14px;padding:8px 12px}
+    .dialog-btn.ghost{flex:1 1 30%}
+    /* mancing: HUD chip kecil, status pill lebar, LEMPAR bulat kecil */
+    .fish-hud{gap:5px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 0}
+    .fish-chip{gap:4px;padding:4px 8px;font-size:11px;min-height:26px}
+    .fish-chip .coin-dot{width:11px;height:11px}
+    #fishXpTrack{width:44px;height:7px}
+    #btnCloseFish{width:36px;height:36px;font-size:15px}
+    #fishStatus{top:52px;margin:0;width:min(92vw,340px);max-width:92vw;font-size:12px;padding:7px 12px;border-radius:16px;line-height:1.35}
+    #fishOverlay #joy{width:88px;height:88px}
+    #fishOverlay #joyKnob{width:38px;height:38px}
+    #btnCast{right:12px;top:46%;width:80px;height:80px;min-height:80px;border-radius:50%;padding:6px;font-size:13.5px;line-height:1.15}
+    #btnCast small{display:none}
+    #fishBottom{gap:6px;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}
+    #fishMeters{padding:6px 10px 7px;border-radius:14px}
+    .fish-meter-labels{font-size:8.5px;padding:0 8px;margin-bottom:3px}
+    #fishTensionTrack{height:14px}
+    #fishTensionMark{height:22px;top:-4px;width:7px}
+    #fishProgressRow{gap:7px;margin-top:5px}
+    #fishProgressRow span{font-size:9.5px}
+    #fishProgressTrack{height:9px}
+    #fishEquip{padding:6px 8px;gap:6px;border-radius:14px}
+    .bait-btn{flex:1 1 28%;min-height:38px;padding:4px 4px;font-size:11.5px;border-radius:11px}
+    .bait-btn small{font-size:8.5px}
+    #fishBag{flex:1 1 38%;min-height:38px;padding:5px 8px;font-size:10.5px;border-radius:11px;justify-content:center}
+    #btnSellFish{flex:1 1 38%;min-height:38px;margin-left:0;padding:6px 8px;font-size:12px;border-radius:11px}
+    #fishResult{width:min(300px,88vw);padding:14px 16px;border-radius:20px}
+    #fishResult .catch-icon{font-size:44px}
+    #fishResult h3{font-size:21px}
+    #fishResult .catch-sub{font-size:12px;margin-bottom:9px}
+    #fishResult .catch-rows{gap:14px;margin-bottom:10px}
+    #fishResult .catch-rows div b{font-size:17px}
+    #btnFishAgain{min-height:44px;font-size:15px;padding:9px 18px}
+  }
+  @media (max-width:380px){
+    #fishOverlay #joy{width:84px;height:84px}
+    #fishOverlay #joyKnob{width:36px;height:36px}
+    #btnCast{width:76px;height:76px;min-height:76px}
+  }
 </style>
 </head>
 <body data-mode="jelajah">
@@ -723,14 +867,14 @@
     <button class="mode-btn sel" id="btnModeJelajah">🚶 Jelajah<small>keliling desa</small></button>
     <button class="mode-btn" id="btnModeBertarung">🪁 Bertarung<small>adu benang</small></button>
   </div>
-  <button id="btnEvent" class="jelajah-only">🎉 Event Desa<small>festival &amp; lomba</small></button>
-  <button id="btnMission" class="jelajah-only">📋 Misi Harian<small id="missionBtnSub">dari warga desa</small></button>
+  <button id="btnEvent" class="jelajah-only" aria-label="Event Desa"><span class="btn-ico">🎉</span><span class="btn-label"> Event Desa</span><small>festival &amp; lomba</small></button>
+  <button id="btnMission" class="jelajah-only" aria-label="Misi Harian"><span class="btn-ico">📋</span><span class="btn-label"> Misi Harian</span><small id="missionBtnSub">dari warga desa</small></button>
   <p id="hintJelajah" class="jelajah-only" style="flex:1;text-align:center;font-size:12.5px;color:#e5cda6;font-weight:600;min-width:170px;line-height:1.45;margin:0">Desa <b style="color:#ffd98a">2.5D</b> sampai <b style="color:#ffd98a">Dusun Timur</b>: jalan pakai <b style="color:#ffd98a">joystick kiri bawah</b> ke segala arah (bisa miring, makin jauh geser makin cepat), WASD, atau ketuk sisi kanan layar buat jalan ke tujuan. Dekati toko, NPC, atau hewan, lalu pencet <b style="color:#ffd98a">tombol besar kanan bawah</b>!</p>
   <div class="group battle-only" role="group" aria-label="Warna layangan">
     <label>Warna</label>
     <div id="swatches" class="group"></div>
   </div>
-  <button id="btnShop" class="battle-only">🛒 Toko Modif<small>layangan tradisional, motif &amp; benang</small></button>
+  <button id="btnShop" class="battle-only" aria-label="Toko Modif"><span class="btn-ico">🛒</span><span class="btn-label"> Toko Modif</span><small>layangan tradisional, motif &amp; benang</small></button>
   <p id="hint" class="battle-only"><b>Joystick kiri bawah</b> arahkan layangan <b>melewati benang lawan</b> sampai bersilangan (atau seret di sisi kanan layar), lalu jaga tegangan di zona hijau pakai <b>TARIK</b> / <b>ULUR</b> di kanan bawah. Jangan terlalu rendah — layangan bisa jatuh!</p>
 </div>
 
@@ -876,7 +1020,9 @@ window.addEventListener('error',function(e){if(!window.__layanganErr)window.__la
 var canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
 var W=0,H=0,DPR=1;
 function resize(){
-  var r=canvas.parentElement.getBoundingClientRect();
+  var barEl=document.getElementById('bar');
+  if(barEl)document.documentElement.style.setProperty('--bar-h',barEl.offsetHeight+'px');
+  var r=canvas.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   W=Math.max(320,r.width); H=Math.max(320,r.height);
   canvas.width=W*DPR; canvas.height=H*DPR;
@@ -1898,11 +2044,11 @@ function joyHome(){
     return;
   }
   var r=canvas.getBoundingClientRect();
-  joyCx=16+jr; joyCy=r.height-16-jr;
+  joyCx=12+jr; joyCy=r.height-12-jr;
   joyPlace(joyCx,joyCy);
 }
 function joySet(dx,dy){
-  var max=Math.max(10,joyRadius()-27); /* jarak geser knob maksimum */
+  var max=Math.max(10,joyRadius()-joyKnob.offsetWidth/2-4); /* jarak geser knob maksimum */
   var len=Math.hypot(dx,dy);
   if(len>max){dx*=max/len;dy*=max/len}
   joyKnob.style.transform='translate(calc(-50% + '+dx.toFixed(1)+'px),calc(-50% + '+dy.toFixed(1)+'px))';
@@ -1917,7 +2063,7 @@ function joyRelease(){
   joyHome();
 }
 window.addEventListener('resize',joyHome);
-joyHome(); setTimeout(joyHome,350);
+joyHome(); setTimeout(function(){resize();joyHome()},350);
 
 canvas.addEventListener('pointerdown',function(e){
   ensureAudio();
@@ -2318,7 +2464,7 @@ function setMode(mode,keepEvent){
     S.vx=2190; S.vDepth=0.6; S.vTarget=null;
     toast('Mode Jelajah — jalan-jalan keliling Kampung Senja');
   }
-  updateHUD();
+  updateHUD(); resize(); joyHome();
   return true;
 }
 document.getElementById('btnModeJelajah').addEventListener('click',function(){
@@ -4234,7 +4380,7 @@ document.getElementById('btnFull').addEventListener('click',function(){
   }catch(err){toast('Layar penuh tidak bisa dibuka di sini — tetap bisa main kok')}
   setTimeout(joyHome,350);
 });
-document.addEventListener('fullscreenchange',function(){setTimeout(joyHome,80)});
+document.addEventListener('fullscreenchange',function(){setTimeout(function(){resize();joyHome()},80)});
 
 
 var btnPause=document.getElementById('btnPause');
